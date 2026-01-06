@@ -9,21 +9,17 @@ gloo = "0.11"
 gloo-storage = "0.3"
 js-sys = "0.3"
 log = "0.4"
-pulldown-cmark = { version = "0.12", default-features = false }
+pulldown-cmark = { version = "0.13", default-features = false }
 serde = "1.0"
 time = { version = "0.3.30", features = ["macros", "formatting"] }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 wasm-logger = "0.2"
-yew = { version = "0.21.0", features = ["csr"] }
-yew-hooks = "0.3"
-yew-router = "0.18"
-yew_icons = { version = "0.8", features = [
-  "OcticonsSun16",
-  "OcticonsMoon16",
-  "OcticonsTerminal16",
-] }
-yewdux = "0.10"
+yew = { version = "0.22.0", features = ["csr"] }
+yew-hooks = "0.4"
+yew-router = "0.19"
+yew_icons = { version = "0.9", features = ["lucide", "octicons"] }
+yewdux = "0.11"
 
 [dependencies.web-sys]
 version = "0.3"
@@ -43,8 +39,18 @@ features = [
 [patch."crates-io"]
 # yew = { path = "../yew/packages/yew" }
 # yew-router = { path = "../yew/packages/yew-router" }
+# yew-macro = { path = "../yew/packages/yew-macro" }
 yew = { git = "https://github.com/geoffjay/yew", branch = "mdx" }
 yew-router = { git = "https://github.com/geoffjay/yew", branch = "mdx" }
+yew-macro = { git = "https://github.com/geoffjay/yew", branch = "mdx" }
+yewdux = { git = "https://github.com/intendednull/yewdux", branch = "master" }
+
+# Patch yewdux's git dependency on yewstack/yew to use local geoffjay/yew fork
+[patch."https://github.com/yewstack/yew.git"]
+# yew = { path = "../yew/packages/yew" }
+# yew-macro = { path = "../yew/packages/yew-macro" }
+yew = { git = "https://github.com/geoffjay/yew", branch = "mdx" }
+yew-macro = { git = "https://github.com/geoffjay/yew", branch = "mdx" }
 
 [profile.dev]
 opt-level = 0

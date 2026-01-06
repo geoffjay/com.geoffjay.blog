@@ -1,5 +1,5 @@
 use yew::prelude::*;
-use yew_icons::{Icon, IconId};
+use yew_icons::{Icon, IconData};
 use yewdux::prelude::*;
 
 use crate::components::animation::Animation;
@@ -14,7 +14,11 @@ pub struct ThemeButtonProps {
 pub fn theme_button(props: &ThemeButtonProps) -> Html {
     let ThemeButtonProps { onclick } = props;
     let (state, _) = use_store::<State>();
-    let icon_id = use_state(|| IconId::OcticonsSun16);
+
+    let icon_data = match state.theme {
+        Theme::Dark => IconData::OCTICONS_MOON_16,
+        _ => IconData::OCTICONS_SUN_16,
+    };
 
     let classes = vec![
         "inline-flex",
@@ -39,23 +43,9 @@ pub fn theme_button(props: &ThemeButtonProps) -> Html {
         "hover:bg-emerald-600/90",
     ];
 
-    {
-        let icon_id = icon_id.clone();
-
-        use_effect_with((), move |_| {
-            let cb = match state.theme.clone() {
-                Theme::Dark => Callback::from(move |_| icon_id.set(IconId::OcticonsMoon16)),
-                Theme::Light => Callback::from(move |_| icon_id.set(IconId::OcticonsSun16)),
-                Theme::System => Callback::from(move |_| icon_id.set(IconId::OcticonsTerminal16)),
-            };
-
-            cb.emit(())
-        });
-    }
-
     html! {
         <button class={classes!(classes)} {onclick}>
-            <Icon icon_id={*icon_id} />
+            <Icon data={icon_data} />
         </button>
     }
 }
@@ -69,10 +59,9 @@ pub struct ThemeMenuButtonProps {
 #[function_component(ThemeMenuButton)]
 pub fn theme_menu_button(props: &ThemeMenuButtonProps) -> Html {
     let ThemeMenuButtonProps { theme, onclick } = props;
-    let icon_id = match theme.clone() {
-        Theme::Dark => IconId::OcticonsMoon16,
-        Theme::Light => IconId::OcticonsSun16,
-        Theme::System => IconId::OcticonsTerminal16,
+    let icon_data = match theme.clone() {
+        Theme::Dark => IconData::OCTICONS_MOON_16,
+        _ => IconData::OCTICONS_SUN_16,
     };
 
     let handle_click = {
@@ -110,7 +99,7 @@ pub fn theme_menu_button(props: &ThemeMenuButtonProps) -> Html {
     html! {
         <li>
             <button class={classes!(classes)} onclick={handle_click}>
-                <Icon icon_id={icon_id} />
+                <Icon data={icon_data} />
             </button>
         </li>
     }
@@ -140,11 +129,10 @@ pub fn theme_menu() -> Html {
     let xyz = if *is_open { "fade in" } else { "fade out" };
 
     html! {
-        <>
-            <ThemeButton onclick={handle_click} />
+        <div class="fixed top-4 right-4 z-50 flex flex-row gap-2">
             if *is_open {
                 <Animation xyz={xyz}>
-                    <ul class="w-full flex flex-row">
+                    <ul class="flex flex-row">
                         <ThemeMenuButton
                             theme={Theme::Light}
                             onclick={handle_theme.clone()}
@@ -153,13 +141,11 @@ pub fn theme_menu() -> Html {
                             theme={Theme::Dark}
                             onclick={handle_theme.clone()}
                         />
-                        <ThemeMenuButton
-                            theme={Theme::System}
-                            onclick={handle_theme.clone()}
-                        />
                     </ul>
                 </Animation>
+            } else {
+                <ThemeButton onclick={handle_click} />
             }
-        </>
+        </div>
     }
 }

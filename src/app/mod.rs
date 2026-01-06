@@ -1,5 +1,6 @@
 use yew::prelude::*;
 use yew_router::prelude::*;
+use yewdux::prelude::*;
 
 use crate::bindings;
 use crate::components::{footer::Footer, nav::Nav};
@@ -30,7 +31,7 @@ fn switch(routes: Route) -> Html {
 
 #[function_component(App)]
 pub fn app() -> Html {
-    let mut state = State::default();
+    let (_, dispatch) = use_store::<State>();
     let main_classes = vec![
         "flex",
         "flex-col",
@@ -49,7 +50,9 @@ pub fn app() -> Html {
 
     bindings::highlight();
 
-    use_effect(move || state.load_theme());
+    use_effect_with((), move |_| {
+        dispatch.reduce_mut(|state| state.load_theme());
+    });
 
     html! {
         <HashRouter>
